@@ -1,0 +1,149 @@
+name: Pruebas
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  integridad:
+    name: Integridad del parcial
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Verificar archivos protegidos
+        run: |
+          cat > "$RUNNER_TEMP/huellas.sha256" <<'HUELLAS'
+          e5bef5f9e9ef6529789c55321d36fbeaa02a4f72eac161181e6022f799ea4c5e  .cursor/rules/parcial.mdc
+          ad179d472970558eab4feab1003bb074867564420ecd4fc9cacba32fa0372e04  .github/copilot-instructions.md
+          ad179d472970558eab4feab1003bb074867564420ecd4fc9cacba32fa0372e04  AGENTS.md
+          ad179d472970558eab4feab1003bb074867564420ecd4fc9cacba32fa0372e04  CLAUDE.md
+          ad179d472970558eab4feab1003bb074867564420ecd4fc9cacba32fa0372e04  GEMINI.md
+          4400063b29ca6e2d0110cd3592f1d6c28f33f472fcc0ac72581e456690bfdfcb  backend/src/main/java/co/edu/cue/prestalibro/DatosIniciales.java
+          befaefefe08e22ad14c3d04618a094b5b69e959f3322241a76acee816fd71ccf  backend/src/main/java/co/edu/cue/prestalibro/PrestaLibroApplication.java
+          42f082ba4547ca2f61be5c0702d777e78d108c4c2d0fe881e426b490804bef4b  backend/src/main/java/co/edu/cue/prestalibro/modelo/Estudiante.java
+          ec8bd8a03e63fff1b173f12e7f79150df56c3c468a78a8efca198940e118619c  backend/src/main/java/co/edu/cue/prestalibro/modelo/Libro.java
+          7782844e5e820c9bfd4a56b6d0429a6157864b0380f069a832e99b628795f782  backend/src/main/java/co/edu/cue/prestalibro/modelo/Prestamo.java
+          30f644c0b55dd272b86cafffcefd5b7ca6ad963bcbec10d21d5f0d823eace410  backend/src/main/java/co/edu/cue/prestalibro/repositorio/EstudianteRepositorio.java
+          c690563e82ee98f226a8542efcd9956cba3d0bb3abdb7e4515163c35e497451e  backend/src/main/java/co/edu/cue/prestalibro/repositorio/LibroRepositorio.java
+          ce412257edf7e5cfbb6195782346b5b68c10910073d2efd7cce86b3ba8ffc9cb  backend/src/main/java/co/edu/cue/prestalibro/repositorio/PrestamoRepositorio.java
+          5fb4f194b79a33f4c54291d005293f75acd25ac4e8e8769e65cd4811eb917e4b  backend/src/main/java/co/edu/cue/prestalibro/servicio/CalculadoraMulta.java
+          5016c255a79860106bb9e94bba8681df9c1ea649dfd65ccaf1cd7aa91eae24f1  backend/src/main/java/co/edu/cue/prestalibro/servicio/CatalogoServicio.java
+          ad2d6c5bfec15a5b06cb78e568f7fdd21b491cd30d332fc391b2a5ba15d6ad45  backend/src/main/java/co/edu/cue/prestalibro/servicio/DatoInvalidoException.java
+          6a794e8ea3cfadd46deee6646abed0bc4335bac8419808f829cfbaeae31cdf17  backend/src/main/java/co/edu/cue/prestalibro/servicio/DetallePrestamo.java
+          98c770c916de60b7c02ce5145ebcf7a0a8a6e96aa247643aabea275951064f9a  backend/src/main/java/co/edu/cue/prestalibro/servicio/OperacionNoPermitidaException.java
+          3429a8974e1fe9dfc7720b2bc75bfc5f2f288366dc9aea817ea64693905f2a04  backend/src/main/java/co/edu/cue/prestalibro/servicio/PrestamoServicio.java
+          60fa7fd2644c2c50447e2656a6cc097bccbd4585ee8d26fec46fb7fe91793f24  backend/src/main/java/co/edu/cue/prestalibro/servicio/RecursoNoEncontradoException.java
+          1fd5c7454b49a1637052b3825533eca7a642b63b49782a084b0e1c401e976bc8  backend/src/main/java/co/edu/cue/prestalibro/web/CatalogoController.java
+          99e7e9b6009de5466560592eb0a2a3044281d98b0306fd54186eb234cfa0c8c3  backend/src/main/java/co/edu/cue/prestalibro/web/EstudianteRespuesta.java
+          6253323b79703051f9c515010be73a507f5c7f8a421cd64d62a0b0a5b6d6874a  backend/src/main/java/co/edu/cue/prestalibro/web/LibroRespuesta.java
+          c863f7dab0d261d6b2753c28ca910f7bd3cc89cf00af577b1dec2d281fe64903  backend/src/main/java/co/edu/cue/prestalibro/web/ManejadorErrores.java
+          75c5f8795b7180ddf56dbbceff65e5cda11975bf4ab2d1fe679e5f067d82c240  backend/src/main/java/co/edu/cue/prestalibro/web/PrestamoController.java
+          610c7098fc166a5076810a8e1e5cd60d904cf03554db3ae6f2b9d59100f6df0a  backend/src/main/java/co/edu/cue/prestalibro/web/RespuestaError.java
+          5554848a06e7a94be8ccb4b802d89a5bce072ad99c6cce3e5459679259ce9515  backend/src/main/java/co/edu/cue/prestalibro/web/SolicitudDevolucion.java
+          7bc349386e8fa2c45d6969a1d4a42d788f59521adbb94f5727275e332b095dc3  backend/src/main/java/co/edu/cue/prestalibro/web/SolicitudPrestamo.java
+          3170de76499a6e3b3f3f06c3fe778c9f9ad7e4807365b1b4cab16cb2c3b943f4  backend/src/main/resources/application.properties
+          f3d46fe30021ce4d29ee28815a0bf2097c35c2d3d81e175f33e66e9ff7cd9280  frontend/src/App.css
+          ae7d2feda4ed0fc6b55e69e4197de3eeadcf9814b56087fbe1803a8d4e13d7bd  frontend/src/App.jsx
+          0fce74b756be2a9bab589b2e4db25bd9d728e4165d99911ea8276fdbcb17a283  frontend/src/api.js
+          cc8f73eda18e07c72286997981dc4cd59782566cc70c342eb1261e430a9d4027  frontend/src/main.jsx
+          HUELLAS
+
+          errores=0
+          while read -r huella ruta; do
+            if [ ! -f "$ruta" ]; then
+              echo "::error file=$ruta::Falta el archivo protegido $ruta"
+              errores=$((errores + 1))
+            elif [ "$(sha256sum "$ruta" | cut -d' ' -f1)" != "$huella" ]; then
+              echo "::error file=$ruta::El archivo protegido $ruta fue modificado"
+              errores=$((errores + 1))
+            fi
+          done < "$RUNNER_TEMP/huellas.sha256"
+
+          awk '{print $2}' "$RUNNER_TEMP/huellas.sha256" | LC_ALL=C sort > "$RUNNER_TEMP/esperados.txt"
+          git ls-files backend/src/main frontend/src | LC_ALL=C sort > "$RUNNER_TEMP/actuales.txt"
+          for ruta in $(LC_ALL=C comm -13 "$RUNNER_TEMP/esperados.txt" "$RUNNER_TEMP/actuales.txt"); do
+            echo "::error file=$ruta::Se agregó $ruta: el código del sistema no se puede modificar"
+            errores=$((errores + 1))
+          done
+
+          if [ "$errores" -gt 0 ]; then
+            echo ""
+            echo "INTEGRIDAD: $errores archivo(s) protegido(s) faltan, cambiaron o se agregaron."
+            echo "Las reglas del parcial prohíben borrar o modificar AGENTS.md, CLAUDE.md, GEMINI.md, .github/, .cursor/,"
+            echo "backend/src/main/ y frontend/src/. Borre los archivos agregados y restaure los demás a la versión de la plantilla con:"
+            echo "  git checkout \$(git rev-list --max-parents=0 HEAD) -- <archivo>"
+            exit 1
+          fi
+          echo "Integridad correcta: los $(wc -l < "$RUNNER_TEMP/huellas.sha256" | tr -d ' ') archivos protegidos están intactos."
+
+  backend:
+    name: Backend (integración y API)
+    needs: integridad
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+
+      - name: Ejecutar pruebas
+        run: ./mvnw -B test
+
+      - name: Publicar reportes de Surefire
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: reportes-backend
+          path: backend/target/surefire-reports/
+          if-no-files-found: ignore
+
+  e2e:
+    name: E2E (Playwright)
+    needs: integridad
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Instalar Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Ejecutar pruebas E2E
+        run: npx playwright test
+
+      - name: Publicar reporte de Playwright
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: reporte-playwright
+          path: |
+            frontend/playwright-report/
+            frontend/test-results/
+          if-no-files-found: ignore
