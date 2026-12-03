@@ -65,6 +65,25 @@ class PrestamoIntegracionTest {
             .isEqualTo(3);
         }
 
+        @Test 
+        void calculaLaMultaPorRetrasoYAplicaElTopeDeVeinteMil() {
+            Estudiante laura = crearEstudiante("Laura Ríos");
+        Libro libro1 = crearLibro("Libro A", 1);
+        Libro libro2 = crearLibro("Libro B", 1);
+        LocalDate fechaPrestamo = LocalDate.of(2026, 12, 1);
+
+        DetallePrestamo prestamo1 = servicio.prestar(laura.getId(), libro1.getId(), fechaPrestamo);
+        DetallePrestamo prestamo2 = servicio.prestar(laura.getId(), libro2.getId(), fechaPrestamo);
+
+        DetallePrestamo devuelto1 = servicio.devolver(prestamo1.id(), LocalDate.of(2026, 12, 11));
+        DetallePrestamo devuelto2 = servicio.devolver(prestamo2.id(), LocalDate.of(2027, 1, 15));
+
+        assertThat(devuelto1.multa()).isEqualTo(3000);
+        assertThat(devuelto1.estado()).isEqualTo("Devuelto");
+        assertThat(devuelto2.multa()).isEqualTo(20000);
+        }
+        
+
     private Estudiante crearEstudiante(String nombre) {
         return estudiantes.save(new Estudiante("cod-" + nombre, nombre));
     }
