@@ -82,7 +82,36 @@ class PrestamoIntegracionTest {
         assertThat(devuelto1.estado()).isEqualTo("Devuelto");
         assertThat(devuelto2.multa()).isEqualTo(20000);
         }
-        
+
+        @Test
+        void noPermiteDevolverDosVecesElMismoPrestamo() {
+            
+        Estudiante santiago = crearEstudiante("Santiago Morales");
+        Libro libro = crearLibro("Libro C", 1);
+
+        DetallePrestamo prestamo = servicio.prestar(santiago.getId(), libro.getId(), LocalDate.of(2026, 12, 1));
+        servicio.devolver(prestamo.id(), LocalDate.of(2026, 12, 5));
+
+        assertThatThrownBy(() -> servicio.devolver(prestamo.id(), LocalDate.of(2026, 12, 20)))
+                .isInstanceOf(OperacionNoPermitidaException.class)
+                .hasMessage("El préstamo ya fue devuelto");
+
+        assertThat(prestamos.findById(prestamo.id()).orElseThrow().getFechaDevolucion())
+                .isEqualTo(LocalDate.of(2026, 12, 5));
+        }
+
+        @Test 
+        void devolverElDiaDeLaFechaLimiteNoGeneraMulta() {
+
+        Estudiante daniela = crearEstudiante("Daniela Ospina");
+        Libro libro = crearLibro("Libro D", 1);
+
+        DetallePrestamo prestamo = servicio.prestar(daniela.getId(), libro.getId(), LocalDate.of(2026, 12, 1));
+        DetallePrestamo devuelto = servicio.devolver(prestamo.id(), LocalDate.of(2026, 12, 8));
+
+        assertThat(devuelto.multa()).isEqualTo(0);
+        assertThat(devuelto.estado()).isEqualTo("DEVUELTO");
+        }
 
     private Estudiante crearEstudiante(String nombre) {
         return estudiantes.save(new Estudiante("cod-" + nombre, nombre));
