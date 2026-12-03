@@ -2,6 +2,7 @@
 package co.edu.cue.prestalibro.web;
 
 import static org.hamcrest.Matchers.hasSize;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -41,5 +42,22 @@ class PrestamoControllerTest {
     private DetallePrestamo prestamoActivo(Long id) {
         return new DetallePrestamo(id, 1L, "Ana María Gómez", 4L, "El túnel",
                 LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 8), null, 0, "ACTIVO");
+    }
+
+    @Test 
+
+    void crearPrestamoResponde201ConLocation() throws Exception {
+        Exception {
+        when(servicio.prestar(1L, 4L, LocalDate.of(2026, 12, 1))).thenReturn(prestamoActivo(7L));
+
+     mockMvc.perform(post("/api/prestamos")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(CUERPO_VALIDO))
+                .andExpect(status().isCreated())
+                .andExpect(header().string("Location", "/api/prestamos/7"))
+                .andExpect(jsonPath("$.id").value(7))
+                .andExpect(jsonPath("$.estado").value("ACTIVO"));
+
+        verify(servicio).prestar(1L, 4L, LocalDate.of(2026, 12, 1));
     }
 }
