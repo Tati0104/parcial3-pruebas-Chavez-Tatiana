@@ -102,5 +102,15 @@ class PrestamoControllerTest {
                 .andExpect(jsonPath("$.mensaje").value("El estudiante ya tiene 3 préstamos activos"));
     }
 
-    
+    @Test
+    void fechaConFormatoInvalidoResponde400() throws Exception {
+        mockMvc.perform(post("/api/prestamos")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"estudianteId\": 1, \"libroId\": 4, \"fechaPrestamo\": \"01/12/2026\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.mensaje").value("El cuerpo de la petición no es válido"));
+
+        verifyNoInteractions(servicio);
+    } 
+    // fecha con formato invalido responde 400//
 }
