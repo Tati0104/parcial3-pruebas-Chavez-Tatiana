@@ -3,6 +3,7 @@ package co.edu.cue.prestalibro.web;
 
 import static org.hamcrest.Matchers.hasSize;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -59,5 +60,16 @@ class PrestamoControllerTest {
                 .andExpect(jsonPath("$.estado").value("ACTIVO"));
 
         verify(servicio).prestar(1L, 4L, LocalDate.of(2026, 12, 1));
+    }
+
+    @Test
+    void sinFechaDePrestamoResponde400YNoLlamaAlServicio() throws Exception {
+        mockMvc.perform(post("/api/prestamos")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"estudianteId\": 1, \"libroId\": 4}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.mensaje").value("La fecha del préstamo es obligatoria"));
+
+        verifyNoInteractions(servicio);
     }
 }
